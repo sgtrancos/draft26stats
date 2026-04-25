@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NFL Draft 2026 · Estadísticas</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: #f5f5f5; }
+    #root { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    select, input, button {
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus { border-color: #888 !important; }
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f0f0; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+const RAW = [
+  {pick:1,round:1,player:"Fernando Mendoza",team:"LV",pos:"QB",univ:"Indiana",rkPos:2,rkTot:2,grade:92},
+  {pick:2,round:1,player:"David Bailey",team:"NYJ",pos:"EDGE",univ:"Texas Tech",rkPos:1,rkTot:3,grade:92},
+  {pick:3,round:1,player:"Jeremiyah Love",team:"ARI",pos:"RB",univ:"Notre Dame",rkPos:1,rkTot:4,grade:91},
+  {pick:4,round:1,player:"Carnell Tate",team:"TEN",pos:"WR",univ:"Ohio State",rkPos:3,rkTot:13,grade:89},
+  {pick:5,round:1,player:"Arvell Reese",team:"NYG",pos:"LB",univ:"Ohio State",rkPos:1,rkTot:1,grade:92},
+  {pick:6,round:1,player:"Mansoor Delane",team:"KC",pos:"CB",univ:"LSU",rkPos:1,rkTot:8,grade:89},
+  {pick:7,round:1,player:"Sonny Styles",team:"WSH",pos:"LB",univ:"Ohio State",rkPos:2,rkTot:7,grade:91},
+  {pick:8,round:1,player:"Jordyn Tyson",team:"NO",pos:"WR",univ:"Arizona State",rkPos:2,rkTot:12,grade:89},
+  {pick:9,round:1,player:"Spencer Fano",team:"CLE",pos:"OT",univ:"Utah",rkPos:4,rkTot:19,grade:88},
+  {pick:10,round:1,player:"Francis Mauigoa",team:"NYG",pos:"OT",univ:"Miami",rkPos:1,rkTot:5,grade:91},
+  {pick:11,round:1,player:"Caleb Downs",team:"DAL",pos:"S",univ:"Ohio State",rkPos:1,rkTot:6,grade:91},
+  {pick:12,round:1,player:"Kadyn Proctor",team:"MIA",pos:"OT",univ:"Alabama",rkPos:3,rkTot:17,grade:88},
+  {pick:13,round:1,player:"Ty Simpson",team:"LAR",pos:"QB",univ:"Alabama",rkPos:2,rkTot:37,grade:85},
+  {pick:14,round:1,player:"Olaivavega Ioane",team:"BAL",pos:"OG",univ:"Penn State",rkPos:1,rkTot:15,grade:88},
+  {pick:15,round:1,player:"Rueben Bain Jr.",team:"TB",pos:"EDGE",univ:"Miami",rkPos:2,rkTot:9,grade:89},
+  {pick:16,round:1,player:"Kenyon Sadiq",team:"NYJ",pos:"TE",univ:"Oregon",rkPos:1,rkTot:11,grade:89},
+  {pick:17,round:1,player:"Blake Miller",team:"DET",pos:"OT",univ:"Clemson",rkPos:8,rkTot:52,grade:82},
+  {pick:18,round:1,player:"Caleb Banks",team:"MIN",pos:"DT",univ:"Florida",rkPos:3,rkTot:34,grade:86},
+  {pick:19,round:1,player:"Monroe Freeling",team:"CAR",pos:"OT",univ:"Georgia",rkPos:2,rkTot:14,grade:88},
+  {pick:20,round:1,player:"Makai Lemon",team:"PHI",pos:"WR",univ:"USC",rkPos:1,rkTot:10,grade:89},
+  {pick:21,round:1,player:"Max Iheanachor",team:"PIT",pos:"OT",univ:"Arizona State",rkPos:6,rkTot:41,grade:84},
+  {pick:22,round:1,player:"Akheem Mesidor",team:"LAC",pos:"EDGE",univ:"Miami",rkPos:3,rkTot:18,grade:88},
+  {pick:23,round:1,player:"Malachi Lawrence",team:"DAL",pos:"EDGE",univ:"UCF",rkPos:9,rkTot:54,grade:82},
+  {pick:24,round:1,player:"KC Concepcion",team:"CLE",pos:"WR",univ:"Texas A&M",rkPos:6,rkTot:32,grade:86},
+  {pick:25,round:1,player:"Dillon Thieneman",team:"CHI",pos:"S",univ:"Oregon",rkPos:2,rkTot:20,grade:88},
+  {pick:26,round:1,player:"Keylan Rutledge",team:"HOU",pos:"OG",univ:"Georgia Tech",rkPos:4,rkTot:58,grade:81},
+  {pick:27,round:1,player:"Chris Johnson",team:"MIA",pos:"CB",univ:"San Diego State",rkPos:6,rkTot:39,grade:85},
+  {pick:28,round:1,player:"Caleb Lomu",team:"NE",pos:"OT",univ:"Utah",rkPos:5,rkTot:28,grade:87},
+  {pick:29,round:1,player:"Peter Woods",team:"KC",pos:"DT",univ:"Clemson",rkPos:2,rkTot:27,grade:87},
+  {pick:30,round:1,player:"Omar Cooper Jr.",team:"NYJ",pos:"WR",univ:"Indiana",rkPos:5,rkTot:24,grade:87},
+  {pick:31,round:1,player:"Keldric Faulk",team:"TEN",pos:"EDGE",univ:"Auburn",rkPos:4,rkTot:25,grade:87},
+  {pick:32,round:1,player:"Jadarian Price",team:"SEA",pos:"RB",univ:"Notre Dame",rkPos:2,rkTot:50,grade:83},
+  {pick:33,round:2,player:"De'Zhaun Stribling",team:"SF",pos:"WR",univ:"Ole Miss",rkPos:15,rkTot:76,grade:79},
+  {pick:34,round:2,player:"Chase Bisontis",team:"ARI",pos:"OG",univ:"Texas A&M",rkPos:2,rkTot:33,grade:86},
+  {pick:35,round:2,player:"T.J. Parker",team:"BUF",pos:"EDGE",univ:"Clemson",rkPos:8,rkTot:53,grade:82},
+  {pick:36,round:2,player:"Kayden McDonald",team:"HOU",pos:"DT",univ:"Ohio State",rkPos:1,rkTot:26,grade:87},
+  {pick:37,round:2,player:"Colton Hood",team:"NYG",pos:"CB",univ:"Tennessee",rkPos:4,rkTot:31,grade:86},
+  {pick:38,round:2,player:"Treydan Stukes",team:"LV",pos:"S",univ:"Arizona",rkPos:5,rkTot:69,grade:79},
+  {pick:39,round:2,player:"Denzel Boston",team:"CLE",pos:"WR",univ:"Washington",rkPos:4,rkTot:23,grade:87},
+  {pick:40,round:2,player:"R Mason Thomas",team:"KC",pos:"EDGE",univ:"Oklahoma",rkPos:11,rkTot:61,grade:81},
+  {pick:41,round:2,player:"Cashius Howell",team:"CIN",pos:"EDGE",univ:"Texas A&M",rkPos:6,rkTot:30,grade:86},
+  {pick:42,round:2,player:"Christen Miller",team:"NO",pos:"DT",univ:"Georgia",rkPos:4,rkTot:49,grade:83},
+  {pick:43,round:2,player:"Jacob Rodriguez",team:"MIA",pos:"LB",univ:"Texas Tech",rkPos:5,rkTot:46,grade:84},
+  {pick:44,round:2,player:"Derrick Moore",team:"DET",pos:"EDGE",univ:"Michigan",rkPos:10,rkTot:60,grade:81},
+  {pick:45,round:2,player:"Zion Young",team:"BAL",pos:"EDGE",univ:"Missouri",rkPos:5,rkTot:29,grade:86},
+  {pick:46,round:2,player:"Josiah Trotter",team:"TB",pos:"LB",univ:"Missouri",rkPos:7,rkTot:62,grade:81},
+  {pick:47,round:2,player:"Germie Bernard",team:"PIT",pos:"WR",univ:"Alabama",rkPos:9,rkTot:43,grade:84},
+  {pick:48,round:2,player:"Avieon Terrell",team:"ATL",pos:"CB",univ:"Clemson",rkPos:3,rkTot:22,grade:87},
+  {pick:49,round:2,player:"Lee Hunter",team:"CAR",pos:"DT",univ:"Texas Tech",rkPos:6,rkTot:67,grade:80},
+  {pick:50,round:2,player:"D'Angelo Ponds",team:"NYJ",pos:"CB",univ:"Indiana",rkPos:9,rkTot:66,grade:80},
+  {pick:51,round:2,player:"Jake Golday",team:"MIN",pos:"LB",univ:"Cincinnati",rkPos:6,rkTot:55,grade:82},
+  {pick:52,round:2,player:"Brandon Cisse",team:"GB",pos:"CB",univ:"South Carolina",rkPos:5,rkTot:38,grade:85},
+  {pick:53,round:2,player:"CJ Allen",team:"IND",pos:"LB",univ:"Georgia",rkPos:4,rkTot:45,grade:84},
+  {pick:54,round:2,player:"Eli Stowers",team:"PHI",pos:"TE",univ:"Vanderbilt",rkPos:2,rkTot:36,grade:85},
+  {pick:55,round:2,player:"Gabe Jacas",team:"NE",pos:"EDGE",univ:"Illinois",rkPos:7,rkTot:44,grade:84},
+  {pick:56,round:2,player:"Nate Boerkircher",team:"JAX",pos:"TE",univ:"Texas A&M",rkPos:13,rkTot:159,grade:56},
+  {pick:57,round:2,player:"Logan Jones",team:"CHI",pos:"C",univ:"Iowa",rkPos:3,rkTot:99,grade:69},
+  {pick:58,round:2,player:"Emmanuel McNeil-Warren",team:"CLE",pos:"S",univ:"Toledo",rkPos:3,rkTot:21,grade:87},
+  {pick:59,round:2,player:"Marlin Klein",team:"HOU",pos:"TE",univ:"Michigan",rkPos:15,rkTot:176,grade:52},
+  {pick:60,round:2,player:"Anthony Hill Jr.",team:"TEN",pos:"LB",univ:"Texas",rkPos:3,rkTot:35,grade:86},
+  {pick:61,round:2,player:"Max Klare",team:"LAR",pos:"TE",univ:"Ohio State",rkPos:3,rkTot:64,grade:80},
+  {pick:62,round:2,player:"Davison Igbinosun",team:"BUF",pos:"CB",univ:"Ohio State",rkPos:11,rkTot:91,grade:74},
+  {pick:63,round:2,player:"Jake Slaughter",team:"LAC",pos:"C",univ:"Florida",rkPos:1,rkTot:79,grade:78},
+  {pick:64,round:2,player:"Bud Clark",team:"SEA",pos:"S",univ:"TCU",rkPos:8,rkTot:85,grade:76},
+  {pick:65,round:3,player:"Carson Beck",team:"ARI",pos:"QB",univ:"Miami",rkPos:4,rkTot:113,grade:66},
+  {pick:66,round:3,player:"Tyler Onyedim",team:"DEN",pos:"DT",univ:"Texas A&M",rkPos:11,rkTot:111,grade:66},
+  {pick:67,round:3,player:"Keyron Crawford",team:"LV",pos:"EDGE",univ:"Auburn",rkPos:12,rkTot:74,grade:79},
+  {pick:68,round:3,player:"Markel Bell",team:"PHI",pos:"OT",univ:"Miami",rkPos:18,rkTot:186,grade:50},
+  {pick:69,round:3,player:"Sam Roush",team:"CHI",pos:"TE",univ:"Stanford",rkPos:4,rkTot:83,grade:77},
+  {pick:70,round:3,player:"Romello Height",team:"SF",pos:"EDGE",univ:"Texas Tech",rkPos:16,rkTot:100,grade:69},
+  {pick:71,round:3,player:"Antonio Williams",team:"WSH",pos:"WR",univ:"Clemson",rkPos:10,rkTot:57,grade:81},
+  {pick:72,round:3,player:"Tacario Davis",team:"CIN",pos:"CB",univ:"Washington",rkPos:14,rkTot:115,grade:65},
+  {pick:73,round:3,player:"Oscar Delp",team:"NO",pos:"TE",univ:"Georgia",rkPos:6,rkTot:110,grade:66},
+  {pick:74,round:3,player:"Malachi Fields",team:"NYG",pos:"WR",univ:"Notre Dame",rkPos:11,rkTot:59,grade:81},
+  {pick:75,round:3,player:"Caleb Douglas",team:"MIA",pos:"WR",univ:"Texas Tech",rkPos:26,rkTot:191,grade:49},
+  {pick:76,round:3,player:"Drew Allar",team:"PIT",pos:"QB",univ:"Penn State",rkPos:5,rkTot:129,grade:62},
+  {pick:77,round:3,player:"Chris McClellan",team:"GB",pos:"DT",univ:"Missouri",rkPos:10,rkTot:109,grade:66},
+  {pick:78,round:3,player:"A.J. Haulcy",team:"IND",pos:"S",univ:"LSU",rkPos:4,rkTot:56,grade:82},
+  {pick:79,round:3,player:"Zachariah Branch",team:"ATL",pos:"WR",univ:"Georgia",rkPos:7,rkTot:40,grade:85},
+  {pick:80,round:3,player:"Ja'Kobi Lane",team:"BAL",pos:"WR",univ:"USC",rkPos:18,rkTot:90,grade:75},
+  {pick:81,round:3,player:"Albert Regis",team:"JAX",pos:"DT",univ:"Texas A&M",rkPos:14,rkTot:134,grade:61},
+  {pick:82,round:3,player:"Domonique Orange",team:"MIN",pos:"DT",univ:"Iowa State",rkPos:7,rkTot:78,grade:78},
+  {pick:83,round:3,player:"Chris Brazzell II",team:"CAR",pos:"WR",univ:"Tennessee",rkPos:8,rkTot:42,grade:84},
+  {pick:84,round:3,player:"Ted Hurst",team:"TB",pos:"WR",univ:"Georgia State",rkPos:12,rkTot:70,grade:79},
+  {pick:85,round:3,player:"Daylen Everette",team:"PIT",pos:"CB",univ:"Georgia",rkPos:13,rkTot:112,grade:66},
+  {pick:86,round:3,player:"Austin Barber",team:"CLE",pos:"OT",univ:"Florida",rkPos:12,rkTot:120,grade:64},
+  {pick:87,round:3,player:"Will Kacmarek",team:"MIA",pos:"TE",univ:"Ohio State",rkPos:12,rkTot:155,grade:57},
+  {pick:88,round:3,player:"Emmanuel Pregnon",team:"JAX",pos:"OG",univ:"Oregon",rkPos:3,rkTot:47,grade:84},
+  {pick:89,round:3,player:"Zavion Thomas",team:"CHI",pos:"WR",univ:"LSU",rkPos:32,rkTot:222,grade:46},
+  {pick:90,round:3,player:"Kaelon Black",team:"SF",pos:"RB",univ:"Indiana",rkPos:15,rkTot:213,grade:47},
+  {pick:91,round:3,player:"Trey Zuhn III",team:"LV",pos:"C",univ:"Texas A&M",rkPos:5,rkTot:106,grade:67},
+  {pick:92,round:3,player:"Jaishawn Barham",team:"DAL",pos:"EDGE",univ:"Michigan",rkPos:13,rkTot:88,grade:75},
+  {pick:93,round:3,player:"Keagen Trost",team:"LAR",pos:"OT",univ:"Missouri",rkPos:13,rkTot:126,grade:63},
+  {pick:94,round:3,player:"Chris Bell",team:"MIA",pos:"WR",univ:"Louisville",rkPos:16,rkTot:77,grade:79},
+  {pick:95,round:3,player:"Eli Raridon",team:"NE",pos:"TE",univ:"Notre Dame",rkPos:8,rkTot:118,grade:65},
+  {pick:96,round:3,player:"Gennings Dunker",team:"PIT",pos:"OT",univ:"Iowa",rkPos:7,rkTot:51,grade:83},
+  {pick:97,round:3,player:"Caleb Tiernan",team:"MIN",pos:"OT",univ:"Northwestern",rkPos:9,rkTot:84,grade:76},
+  {pick:98,round:3,player:"Jakobe Thomas",team:"MIN",pos:"S",univ:"Miami",rkPos:13,rkTot:142,grade:60},
+  {pick:99,round:3,player:"Julian Neal",team:"SEA",pos:"CB",univ:"Arkansas",rkPos:21,rkTot:169,grade:53},
+  {pick:100,round:3,player:"Jalen Huskey",team:"JAX",pos:"CB",univ:"Maryland",rkPos:25,rkTot:228,grade:45},
+  {pick:101,round:4,player:"Jermod McCoy",team:"LV",pos:"CB",univ:"Tennessee",rkPos:2,rkTot:16,grade:88},
+  {pick:102,round:4,player:"Jude Bowry",team:"BUF",pos:"OT",univ:"Boston College",rkPos:14,rkTot:131,grade:61},
+  {pick:103,round:4,player:"Darrell Jackson Jr.",team:"NYJ",pos:"DT",univ:"Florida State",rkPos:9,rkTot:108,grade:67},
+  {pick:104,round:4,player:"Kaleb Proctor",team:"ARI",pos:"DT",univ:"SE Louisiana",rkPos:19,rkTot:201,grade:48},
+  {pick:105,round:4,player:"Brenen Thompson",team:"LAC",pos:"WR",univ:"Mississippi State",rkPos:21,rkTot:144,grade:60},
+  {pick:106,round:4,player:"Febechi Nwaiwu",team:"HOU",pos:"OG",univ:"Oklahoma",rkPos:16,rkTot:253,grade:44},
+  {pick:107,round:4,player:"Gracen Halton",team:"SF",pos:"DT",univ:"Oklahoma",rkPos:8,rkTot:93,grade:73},
+  {pick:108,round:4,player:"Jonah Coleman",team:"DEN",pos:"RB",univ:"Washington",rkPos:11,rkTot:175,grade:52},
+  {pick:109,round:4,player:"Jadon Canady",team:"KC",pos:"S",univ:"Oregon",rkPos:12,rkTot:127,grade:63},
+  {pick:110,round:4,player:"Cade Klubnik",team:"NYJ",pos:"QB",univ:"Clemson",rkPos:11,rkTot:232,grade:45},
+  {pick:111,round:4,player:"Kage Casey",team:"DEN",pos:"OT",univ:"Boise State",rkPos:15,rkTot:139,grade:60},
+  {pick:112,round:4,player:"Drew Shelton",team:"DAL",pos:"OT",univ:"Penn State",rkPos:11,rkTot:116,grade:65},
+  {pick:113,round:4,player:"Jalen Farmer",team:"IND",pos:"OG",univ:"Kentucky",rkPos:7,rkTot:123,grade:64},
+  {pick:114,round:4,player:"Devin Moore",team:"DAL",pos:"CB",univ:"Florida",rkPos:15,rkTot:119,grade:65},
+  {pick:115,round:4,player:"Elijah Sarratt",team:"BAL",pos:"WR",univ:"Indiana",rkPos:14,rkTot:73,grade:79},
+  {pick:116,round:4,player:"Keionte Scott",team:"TB",pos:"CB",univ:"Miami",rkPos:7,rkTot:48,grade:83},
+  {pick:117,round:4,player:"Travis Burke",team:"LAC",pos:"OT",univ:"Memphis",rkPos:17,rkTot:185,grade:50},
+  {pick:118,round:4,player:"Jimmy Rolder",team:"DET",pos:"LB",univ:"Michigan",rkPos:13,rkTot:160,grade:56},
+  {pick:119,round:4,player:"Wesley Williams",team:"JAX",pos:"EDGE",univ:"Duke",rkPos:23,rkTot:240,grade:45},
+  {pick:120,round:4,player:"Dani Dennis-Sutton",team:"GB",pos:"EDGE",univ:"Penn State",rkPos:15,rkTot:96,grade:72},
+  {pick:121,round:4,player:"Kaden Wetjen",team:"PIT",pos:"WR",univ:"Iowa",rkPos:35,rkTot:252,grade:44},
+  {pick:122,round:4,player:"Mike Washington Jr.",team:"LV",pos:"RB",univ:"Arkansas",rkPos:3,rkTot:68,grade:80},
+  {pick:123,round:4,player:"Wade Woodaz",team:"HOU",pos:"LB",univ:"Clemson",rkPos:24,rkTot:235,grade:45},
+  {pick:124,round:4,player:"Malik Muhammad",team:"CHI",pos:"CB",univ:"Texas",rkPos:8,rkTot:65,grade:80},
+  {pick:125,round:4,player:"Skyler Bell",team:"BUF",pos:"WR",univ:"UConn",rkPos:13,rkTot:72,grade:79},
+  {pick:126,round:4,player:"Kaleb Elarms-Orr",team:"BUF",pos:"LB",univ:"TCU",rkPos:11,rkTot:149,grade:59},
+  {pick:127,round:4,player:"Carver Willis",team:"SF",pos:"OT",univ:"Washington",rkPos:20,rkTot:206,grade:48},
+  {pick:128,round:4,player:"Connor Lew",team:"CIN",pos:"C",univ:"Auburn",rkPos:4,rkTot:104,grade:68},
+  {pick:129,round:4,player:"Will Lee III",team:"CAR",pos:"CB",univ:"Texas A&M",rkPos:12,rkTot:105,grade:67},
+  {pick:130,round:4,player:"Trey Moore",team:"MIA",pos:"EDGE",univ:"Texas",rkPos:18,rkTot:150,grade:59},
+  {pick:131,round:4,player:"Genesis Smith",team:"NE",pos:"S",univ:"Arizona",rkPos:9,rkTot:97,grade:72},
+  {pick:132,round:4,player:"Jeremiah Wright",team:"NO",pos:"OG",univ:"Auburn",rkPos:9,rkTot:140,grade:60},
+  {pick:133,round:4,player:"Matthew Hibner",team:"BAL",pos:"TE",univ:"SMU",rkPos:16,rkTot:180,grade:51},
+  {pick:134,round:4,player:"Kendal Daniels",team:"ATL",pos:"LB",univ:"Oklahoma",rkPos:22,rkTot:229,grade:45},
+  {pick:135,round:4,player:"Bryce Boettcher",team:"IND",pos:"LB",univ:"Oregon",rkPos:12,rkTot:151,grade:58},
+  {pick:136,round:4,player:"Bryce Lance",team:"NO",pos:"WR",univ:"North Dakota State",rkPos:19,rkTot:95,grade:72},
+  {pick:137,round:4,player:"LT Overton",team:"DAL",pos:"EDGE",univ:"Alabama",rkPos:17,rkTot:101,grade:69},
+  {pick:138,round:4,player:"Kyle Louis",team:"MIA",pos:"LB",univ:"Pittsburgh",rkPos:8,rkTot:89,grade:75},
+  {pick:139,round:4,player:"Ephesians Prysock",team:"SF",pos:"CB",univ:"Washington",rkPos:18,rkTot:158,grade:56},
+  {pick:140,round:4,player:"Colbie Young",team:"CIN",pos:"WR",univ:"Georgia",rkPos:25,rkTot:177,grade:51},
+  {pick:141,round:5,player:"Kamari Ramsey",team:"HOU",pos:"S",univ:"USC",rkPos:10,rkTot:98,grade:71},
+  {pick:142,round:5,player:"Fernando Carmona",team:"TEN",pos:"OG",univ:"Arkansas",rkPos:12,rkTot:188,grade:49},
+  {pick:143,round:5,player:"Reggie Virgil",team:"ARI",pos:"WR",univ:"Texas Tech",rkPos:31,rkTot:212,grade:47},
+  {pick:144,round:5,player:"Sam Hecht",team:"CAR",pos:"C",univ:"Kansas State",rkPos:2,rkTot:80,grade:78},
+  {pick:145,round:5,player:"Nick Barrett",team:"LAC",pos:"DT",univ:"South Carolina",rkPos:17,rkTot:183,grade:50},
+  {pick:146,round:5,player:"Parker Brailsford",team:"CLE",pos:"C",univ:"Alabama",rkPos:6,rkTot:156,grade:57},
+  {pick:147,round:5,player:"Joshua Josephs",team:"WSH",pos:"EDGE",univ:"Tennessee",rkPos:14,rkTot:94,grade:73},
+  {pick:148,round:5,player:"Beau Stephens",team:"SEA",pos:"OG",univ:"Iowa",rkPos:11,rkTot:172,grade:52},
+  {pick:149,round:5,player:"Justin Jefferson",team:"CIN",pos:"LB",univ:"Alabama",rkPos:14,rkTot:181,grade:51},
+  {pick:150,round:5,player:"Dalton Johnson",team:"LV",pos:"S",univ:"Arizona",rkPos:17,rkTot:224,grade:46},
+  {pick:151,round:5,player:"Zakee Wheatley",team:"CAR",pos:"S",univ:"Penn State",rkPos:7,rkTot:82,grade:77},
+  {pick:152,round:5,player:"Justin Joly",team:"DEN",pos:"TE",univ:"NC State",rkPos:5,rkTot:92,grade:74},
+  {pick:153,round:5,player:"Jager Burton",team:"GB",pos:"C",univ:"Kentucky",rkPos:9,rkTot:242,grade:45},
+  {pick:154,round:5,player:"Jaden Dugger",team:"BAL",pos:"LB",univ:"Louisiana",rkPos:31,rkTot:365,grade:37},
+  {pick:155,round:5,player:"DeMonte Capehart",team:"TB",pos:"DT",univ:"Clemson",rkPos:12,rkTot:122,grade:64},
+  {pick:156,round:5,player:"George Gumbs Jr.",team:"IND",pos:"EDGE",univ:"Florida",rkPos:20,rkTot:166,grade:54},
+  {pick:157,round:5,player:"Keith Abney II",team:"DET",pos:"CB",univ:"Arizona State",rkPos:10,rkTot:75,grade:79},
+  {pick:158,round:5,player:"Michael Taaffe",team:"MIA",pos:"S",univ:"Texas",rkPos:15,rkTot:174,grade:52},
+  {pick:159,round:5,player:"Max Bredeson",team:"MIN",pos:"TE",univ:"Michigan",rkPos:26,rkTot:281,grade:43},
+  {pick:160,round:5,player:"Billy Schrauth",team:"TB",pos:"OG",univ:"Notre Dame",rkPos:8,rkTot:137,grade:60},
+  {pick:161,round:5,player:"Emmett Johnson",team:"KC",pos:"RB",univ:"Nebraska",rkPos:5,rkTot:125,grade:63},
+  {pick:162,round:5,player:"Chandler Rivers",team:"BAL",pos:"CB",univ:"Duke",rkPos:16,rkTot:128,grade:63},
+  {pick:163,round:5,player:"Charles Demmings",team:"MIN",pos:"CB",univ:"Stephen F. Austin",rkPos:17,rkTot:141,grade:60},
+  {pick:164,round:5,player:"Tanner Koziol",team:"JAX",pos:"TE",univ:"Houston",rkPos:18,rkTot:211,grade:47},
+  {pick:165,round:5,player:"Nicholas Singleton",team:"TEN",pos:"RB",univ:"Penn State",rkPos:4,rkTot:121,grade:64},
+  {pick:166,round:5,player:"Keyshaun Elliott",team:"CHI",pos:"LB",univ:"Arizona State",rkPos:25,rkTot:236,grade:45},
+  {pick:167,round:5,player:"Jalon Kilgore",team:"BUF",pos:"S",univ:"South Carolina",rkPos:6,rkTot:71,grade:79},
+  {pick:168,round:5,player:"Kendrick Law",team:"DET",pos:"WR",univ:"Kentucky",rkPos:28,rkTot:199,grade:48},
+  {pick:169,round:5,player:"Riley Nowakowski",team:"PIT",pos:"TE",univ:"Indiana",rkPos:14,rkTot:173,grade:52},
+  {pick:170,round:5,player:"Joe Royer",team:"CLE",pos:"TE",univ:"Cincinnati",rkPos:9,rkTot:130,grade:61},
+  {pick:171,round:5,player:"Karon Prunty",team:"NE",pos:"CB",univ:"Wake Forest",rkPos:null,rkTot:null,grade:null},
+  {pick:172,round:5,player:"Lorenzo Styles Jr.",team:"NO",pos:"S",univ:"Ohio State",rkPos:18,rkTot:226,grade:46},
+  {pick:173,round:5,player:"Josh Cuevas",team:"BAL",pos:"TE",univ:"Alabama",rkPos:11,rkTot:154,grade:57},
+  {pick:174,round:5,player:"Adam Randall",team:"BAL",pos:"RB",univ:"Clemson",rkPos:7,rkTot:135,grade:60},
+  {pick:175,round:5,player:"Hezekiah Masses",team:"LV",pos:"CB",univ:"California",rkPos:20,rkTot:163,grade:54},
+  {pick:176,round:5,player:"Cyrus Allen",team:"KC",pos:"WR",univ:"Cincinnati",rkPos:29,rkTot:200,grade:48},
+  {pick:177,round:5,player:"Kevin Coleman Jr.",team:"MIA",pos:"WR",univ:"Missouri",rkPos:20,rkTot:138,grade:60},
+  {pick:178,round:5,player:"Cole Payton",team:"PHI",pos:"QB",univ:"North Dakota State",rkPos:7,rkTot:153,grade:57},
+  {pick:179,round:5,player:"Enrique Cruz Jr.",team:"NYJ",pos:"OT",univ:"Kansas",rkPos:22,rkTot:258,grade:44},
+  {pick:180,round:5,player:"Seydou Traore",team:"DAL",pos:"TE",univ:"Mississippi State",rkPos:31,rkTot:333,grade:39},
+  {pick:181,round:5,player:"Zane Durant",team:"BUF",pos:"DT",univ:"Penn State",rkPos:15,rkTot:147,grade:59},
+  {pick:182,round:6,player:"Taylen Green",team:"CLE",pos:"QB",univ:"Arkansas",rkPos:6,rkTot:152,grade:57},
+  {pick:183,round:6,player:"Karson Sharar",team:"ARI",pos:"LB",univ:"Iowa",rkPos:27,rkTot:293,grade:42},
+  {pick:184,round:6,player:"Jackie Marshall",team:"TEN",pos:"DT",univ:"Baylor",rkPos:27,rkTot:295,grade:42},
+  {pick:185,round:6,player:"Bauer Sharp",team:"TB",pos:"TE",univ:"LSU",rkPos:24,rkTot:270,grade:43},
+  {pick:186,round:6,player:"Bobby Jamison-Travis",team:"NYG",pos:"DT",univ:"Auburn",rkPos:29,rkTot:307,grade:41},
+  {pick:187,round:6,player:"Kaytron Allen",team:"WSH",pos:"RB",univ:"Penn State",rkPos:10,rkTot:146,grade:60},
+  {pick:188,round:6,player:"Anez Cooper",team:"NYJ",pos:"OG",univ:"Miami",rkPos:6,rkTot:114,grade:66},
+  {pick:189,round:6,player:"Brian Parker II",team:"CIN",pos:"C",univ:"Duke",rkPos:5,rkTot:102,grade:68},
+  {pick:190,round:6,player:"Barion Brown",team:"NO",pos:"WR",univ:"LSU",rkPos:33,rkTot:237,grade:45},
+  {pick:191,round:6,player:"Josh Cameron",team:"KC",pos:"WR",univ:"Baylor",rkPos:24,rkTot:167,grade:54},
+  {pick:192,round:6,player:"J.C. Davis",team:"NYG",pos:"OT",univ:"Illinois",rkPos:24,rkTot:299,grade:41},
+  {pick:193,round:6,player:"Jack Kelly",team:"NYG",pos:"LB",univ:"BYU",rkPos:18,rkTot:205,grade:48},
+  {pick:194,round:6,player:"Pat Coogan",team:"TEN",pos:"C",univ:"Indiana",rkPos:8,rkTot:192,grade:49},
+  {pick:195,round:6,player:"Malik Benson",team:"LV",pos:"WR",univ:"Oregon",rkPos:23,rkTot:165,grade:54},
+  {pick:196,round:6,player:"Dametrious Crownover",team:"NE",pos:"OT",univ:"Texas A&M",rkPos:10,rkTot:86,grade:76},
+  {pick:197,round:6,player:"CJ Daniels",team:"ATL",pos:"WR",univ:"Miami",rkPos:36,rkTot:260,grade:44},
+  {pick:198,round:6,player:"Demond Claiborne",team:"MIN",pos:"RB",univ:"Wake Forest",rkPos:6,rkTot:133,grade:61},
+  {pick:199,round:6,player:"Emmanuel Henderson Jr.",team:"SEA",pos:"WR",univ:"Kansas",rkPos:37,rkTot:274,grade:43},
+  {pick:200,round:6,player:"DJ Campbell",team:"CAR",pos:"OG",univ:"Texas",rkPos:18,rkTot:266,grade:44},
+  {pick:201,round:6,player:"Domani Jackson",team:"GB",pos:"CB",univ:"Alabama",rkPos:19,rkTot:162,grade:55},
+  {pick:202,round:6,player:"Logan Taylor",team:"LAC",pos:"OG",univ:"Boston College",rkPos:14,rkTot:218,grade:46},
+  {pick:203,round:6,player:"CJ Williams",team:"JAX",pos:"WR",univ:"Stanford",rkPos:null,rkTot:null,grade:null},
+  {pick:204,round:6,player:"Lewis Bond",team:"HOU",pos:"WR",univ:"Boston College",rkPos:46,rkTot:305,grade:41},
+  {pick:205,round:6,player:"Skyler Gill-Howard",team:"DET",pos:"DT",univ:"Texas Tech",rkPos:25,rkTot:263,grade:44},
+  {pick:206,round:6,player:"Alex Harkey",team:"LAC",pos:"OG",univ:"Oregon",rkPos:10,rkTot:161,grade:56},
+  {pick:207,round:6,player:"Micah Morris",team:"PHI",pos:"OG",univ:"Georgia",rkPos:20,rkTot:302,grade:41},
+  {pick:208,round:6,player:"Anterio Thompson",team:"ATL",pos:"DT",univ:"Washington",rkPos:null,rkTot:null,grade:null},
+  {pick:209,round:6,player:"Matt Gulbin",team:"WSH",pos:"C",univ:"Michigan State",rkPos:7,rkTot:157,grade:57},
+  {pick:210,round:6,player:"Gabriel Rubio",team:"PIT",pos:"DT",univ:"Notre Dame",rkPos:null,rkTot:null,grade:null},
+  {pick:211,round:6,player:"Ryan Eckley",team:"DEN",pos:"P",univ:"Michigan State",rkPos:2,rkTot:330,grade:39},
+  {pick:212,round:6,player:"Namdi Obiazor",team:"NE",pos:"LB",univ:"TCU",rkPos:19,rkTot:216,grade:46},
+  {pick:213,round:6,player:"Jordan Van den Berg",team:"SEA",pos:"DT",univ:"Georgia Tech",rkPos:28,rkTot:298,grade:42},
+  {pick:214,round:6,player:"Caden Curry",team:"IND",pos:"EDGE",univ:"Ohio State",rkPos:19,rkTot:164,grade:54},
+  {pick:215,round:6,player:"Harold Perkins Jr.",team:"ATL",pos:"LB",univ:"LSU",rkPos:10,rkTot:107,grade:67},
+  {pick:216,round:6,player:"Trey Smack",team:"GB",pos:"PK",univ:"Florida",rkPos:1,rkTot:261,grade:44},
+  {pick:217,round:7,player:"Jayden Williams",team:"ARI",pos:"OT",univ:"Ole Miss",rkPos:null,rkTot:null,grade:null},
+  {pick:218,round:7,player:"Anthony Smith",team:"DAL",pos:"WR",univ:"East Carolina",rkPos:51,rkTot:336,grade:39},
+  {pick:219,round:7,player:"TJ Hall",team:"NO",pos:"CB",univ:"Iowa",rkPos:23,rkTot:190,grade:49},
+  {pick:220,round:7,player:"Toriano Pride Jr.",team:"BUF",pos:"CB",univ:"Missouri",rkPos:22,rkTot:189,grade:49},
+  {pick:221,round:7,player:"Jack Endries",team:"CIN",pos:"TE",univ:"Texas",rkPos:7,rkTot:117,grade:65},
+  {pick:222,round:7,player:"Tyre West",team:"DET",pos:"EDGE",univ:"Tennessee",rkPos:36,rkTot:369,grade:37},
+  {pick:223,round:7,player:"Athan Kaliakmanis",team:"WSH",pos:"QB",univ:"Rutgers",rkPos:19,rkTot:340,grade:39},
+  {pick:224,round:7,player:"Robert Spears-Jennings",team:"PIT",pos:"S",univ:"Oklahoma",rkPos:14,rkTot:170,grade:53},
+  {pick:225,round:7,player:"Jaren Kanak",team:"TEN",pos:"TE",univ:"Oklahoma",rkPos:27,rkTot:282,grade:43},
+  {pick:226,round:7,player:"Landon Robinson",team:"CIN",pos:"DT",univ:"Navy",rkPos:38,rkTot:395,grade:36},
+  {pick:227,round:7,player:"Jackson Kuwatch",team:"CAR",pos:"LB",univ:"Miami (OH)",rkPos:32,rkTot:387,grade:36},
+  {pick:228,round:7,player:"VJ Payne",team:"NYJ",pos:"S",univ:"Kansas State",rkPos:11,rkTot:124,grade:64},
+  {pick:229,round:7,player:"Brandon Cleveland",team:"LV",pos:"DT",univ:"NC State",rkPos:20,rkTot:202,grade:48},
+  {pick:230,round:7,player:"Eli Heidenreich",team:"PIT",pos:"RB",univ:"Navy",rkPos:16,rkTot:239,grade:45},
+  {pick:231,round:7,player:"Ethan Onianwa",team:"ATL",pos:"OT",univ:"Ohio State",rkPos:null,rkTot:null,grade:null},
+  {pick:232,round:7,player:"Tim Keenan III",team:"LAR",pos:"DT",univ:"Alabama",rkPos:21,rkTot:210,grade:47},
+  {pick:233,round:7,player:"Zach Durfee",team:"JAX",pos:"EDGE",univ:"Washington",rkPos:null,rkTot:null,grade:null},
+  {pick:234,round:7,player:"Behren Morton",team:"NE",pos:"QB",univ:"Texas Tech",rkPos:9,rkTot:219,grade:46},
+  {pick:235,round:7,player:"Gavin Gerhardt",team:"MIN",pos:"C",univ:"Cincinnati",rkPos:null,rkTot:null,grade:null},
+  {pick:236,round:7,player:"Andre Fuller",team:"SEA",pos:"CB",univ:"Toledo",rkPos:31,rkTot:311,grade:41},
+  {pick:237,round:7,player:"Seth McGowan",team:"IND",pos:"RB",univ:"Kentucky",rkPos:13,rkTot:182,grade:51},
+  {pick:238,round:7,player:"Max Llewellyn",team:"MIA",pos:"EDGE",univ:"Iowa",rkPos:32,rkTot:284,grade:42},
+  {pick:239,round:7,player:"Tommy Doman",team:"BUF",pos:"P",univ:"Florida",rkPos:3,rkTot:339,grade:39},
+  {pick:240,round:7,player:"Parker Hughes",team:"JAX",pos:"LB",univ:"Middle Tennessee",rkPos:null,rkTot:null,grade:null},
+  {pick:241,round:7,player:"Ar'maj Reed-Adams",team:"BUF",pos:"OG",univ:"Texas A&M",rkPos:13,rkTot:207,grade:48},
+  {pick:242,round:7,player:"Deven Eastern",team:"SEA",pos:"DT",univ:"Minnesota",rkPos:33,rkTot:342,grade:39},
+  {pick:243,round:7,player:"Aiden Fisher",team:"HOU",pos:"LB",univ:"Indiana",rkPos:17,rkTot:197,grade:49},
+  {pick:244,round:7,player:"Cole Wisniewski",team:"PHI",pos:"S",univ:"Texas Tech",rkPos:23,rkTot:304,grade:41},
+  {pick:245,round:7,player:"Jam Miller",team:"NE",pos:"RB",univ:"Alabama",rkPos:14,rkTot:203,grade:48},
+  {pick:246,round:7,player:"Miles Scott",team:"DEN",pos:"S",univ:"Illinois",rkPos:null,rkTot:null,grade:null},
+  {pick:247,round:7,player:"Quintayvious Hutchins",team:"NE",pos:"EDGE",univ:"Boston College",rkPos:26,rkTot:247,grade:44},
+  {pick:248,round:7,player:"Carsen Ryan",team:"CLE",pos:"TE",univ:"BYU",rkPos:32,rkTot:356,grade:37},
+  {pick:249,round:7,player:"Garrett Nussmeier",team:"KC",pos:"QB",univ:"LSU",rkPos:3,rkTot:87,grade:75},
+  {pick:250,round:7,player:"Rayshaun Benny",team:"BAL",pos:"DT",univ:"Michigan",rkPos:13,rkTot:132,grade:61},
+  {pick:251,round:7,player:"Uar Bernard",team:"PHI",pos:"DT",univ:"Nigeria",rkPos:37,rkTot:384,grade:36},
+  {pick:252,round:7,player:"Keyshawn James-Newby",team:"PHI",pos:"EDGE",univ:"New Mexico",rkPos:39,rkTot:359,grade:37},
+  {pick:253,round:7,player:"Evan Beerntsen",team:"BAL",pos:"OG",univ:"Northwestern",rkPos:17,rkTot:256,grade:44},
+  {pick:254,round:7,player:"Deion Burks",team:"IND",pos:"WR",univ:"Oklahoma",rkPos:17,rkTot:81,grade:77},
+  {pick:255,round:7,player:"Michael Dansby",team:"SEA",pos:"CB",univ:"Arizona",rkPos:null,rkTot:null,grade:null},
+  {pick:256,round:7,player:"Dallen Bentley",team:"DEN",pos:"TE",univ:"Utah",rkPos:21,rkTot:234,grade:45},
+  {pick:257,round:7,player:"Red Murdock",team:"DEN",pos:"LB",univ:"Buffalo",rkPos:26,rkTot:265,grade:44},
+];
+
+const TEAM_NAMES = {
+  LV:"Las Vegas Raiders",NYJ:"New York Jets",ARI:"Arizona Cardinals",TEN:"Tennessee Titans",
+  NYG:"New York Giants",KC:"Kansas City Chiefs",WSH:"Washington Commanders",NO:"New Orleans Saints",
+  CLE:"Cleveland Browns",DAL:"Dallas Cowboys",MIA:"Miami Dolphins",LAR:"Los Angeles Rams",
+  BAL:"Baltimore Ravens",TB:"Tampa Bay Buccaneers",PHI:"Philadelphia Eagles",DET:"Detroit Lions",
+  MIN:"Minnesota Vikings",CAR:"Carolina Panthers",CHI:"Chicago Bears",PIT:"Pittsburgh Steelers",
+  LAC:"Los Angeles Chargers",SEA:"Seattle Seahawks",ATL:"Atlanta Falcons",HOU:"Houston Texans",
+  IND:"Indianapolis Colts",JAX:"Jacksonville Jaguars",BUF:"Buffalo Bills",NE:"New England Patriots",
+  SF:"San Francisco 49ers",GB:"Green Bay Packers",DEN:"Denver Broncos",CIN:"Cincinnati Bengals"
+};
+
+const POS_COLOR = {
+  QB:"#B5D4F4",EDGE:"#9FE1CB",WR:"#FAC775",OT:"#F5C4B3",OG:"#C0DD97",
+  DT:"#CECBF6",LB:"#F4C0D1",CB:"#D3D1C7",S:"#9FE1CB",RB:"#FAC775",
+  TE:"#B5D4F4",C:"#C0DD97",DL:"#CECBF6",P:"#EEE",PK:"#EEE"
+};
+
+// LÓGICA DEFINITIVA:
+// dev = pick - rkTot
+// Kilgore: esperado #71, cogido #167 → dev = 167 - 71 = +96 → STEAL (verde, positivo)
+// Ty Simpson: esperado #37, cogido #13 → dev = 13 - 37 = -24 → REACH (rojo, negativo)
+// STEAL (+): el jugador cayó más de lo esperado, el equipo se llevó una ganga
+// REACH (-): el equipo lo cogió antes de lo esperado, pagó de más
+// relDev = dev / rkTot * 100 → umbral steal/reach: |relDev| >= 33%
+function enrich(d) {
+  const dev = d.rkTot != null ? d.pick - d.rkTot : null;
+  const devPos = d.rkPos != null ? d.pick - d.rkPos : null;
+  const relDev = (dev != null && d.rkTot != null) ? Math.round((dev / d.rkTot) * 100) : null;
+  // steal  = relDev >= +33% Y dev > +10  (cayó mucho en relación a su consenso, verde)
+  // reach  = relDev <= -33% Y dev < -10  (cogido mucho antes de lo esperado, rojo)
+  // ligero = entre ±15% y ±33%, siempre que |dev| > 10
+  // Si |dev| <= 10, máximo "ok" aunque el % sea alto (evita inflar jugadores de R1)
+  const label = relDev == null ? null
+    : Math.abs(dev) <= 10 ? "ok"
+    : relDev >= 33  ? "steal"
+    : relDev <= -33 ? "reach"
+    : relDev >= 15  ? "ligero steal"
+    : relDev <= -15 ? "ligero reach"
+    : "ok";
+  return { ...d, dev, devPos, relDev, label };
+}
+
+const DATA = RAW.map(enrich);
+
+const STEAL_THRESH = 33;   // relDev >= +33% = steal (verde)
+const REACH_THRESH = -33;  // relDev <= -33% = reach (rojo)
+
+// steal: verde, número positivo
+// reach: rojo, número negativo
+const st = {
+  steal:        { bg: "#d4edda", color: "#1a5c2e", text: "steal" },
+  "ligero steal":{ bg: "#e8f5e9", color: "#2e7d32", text: "↑steal" },
+  ok:           { bg: "#f0f0f0", color: "#555",    text: "ok" },
+  "ligero reach":{ bg: "#fff3e0", color: "#c56000", text: "↓reach" },
+  reach:        { bg: "#fde8e8", color: "#a11",    text: "reach" },
+};
+
+function DevBadge({ dev, relDev, label }) {
+  if (dev == null) return <span style={{ color: "#aaa", fontSize: 12 }}>—</span>;
+  const s = st[label] || st.ok;
+  // steal (+) verde, reach (-) rojo, mostrar signo explícito
+  const display = dev > 0 ? `+${dev}` : `${dev}`;
+  return (
+    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+      <span style={{ background: s.bg, color: s.color, borderRadius: 4, padding: "1px 7px", fontSize: 11, fontWeight: 600 }}>
+        {display}
+      </span>
+      {relDev != null && (
+        <span style={{ background: relDev > 0 ? "#d4edda" : relDev < 0 ? "#fde8e8" : "#f0f0f0", color: relDev > 0 ? "#1a5c2e" : relDev < 0 ? "#a11" : "#555", borderRadius: 4, padding: "1px 6px", fontSize: 10 }}>
+          {relDev > 0 ? "+" : ""}{relDev}%
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Chip({ pos }) {
+  return <span style={{ background: POS_COLOR[pos] || "#ddd", color: "#333", borderRadius: 3, padding: "1px 6px", fontSize: 11, fontWeight: 500 }}>{pos}</span>;
+}
+
+function Th({ label, col, sortCol, sortDir, onSort }) {
+  const active = sortCol === col;
+  return (
+    <th onClick={() => onSort(col)} style={{ cursor: "pointer", padding: "8px 10px", borderBottom: "1px solid #ddd", whiteSpace: "nowrap", fontWeight: 600, fontSize: 12, color: active ? "#1a1a1a" : "#666", background: "#fafafa", userSelect: "none" }}>
+      {label}{active ? (sortDir > 0 ? " ↑" : " ↓") : ""}
+    </th>
+  );
+}
+
+function useSortFilter(rows, initCol = "pick", initDir = 1) {
+  const [sortCol, setSortCol] = useState(initCol);
+  const [sortDir, setSortDir] = useState(initDir);
+  const onSort = (col) => { if (sortCol === col) setSortDir(d => -d); else { setSortCol(col); setSortDir(1); } };
+  const sorted = useMemo(() => [...rows].sort((a, b) => {
+    let av = a[sortCol], bv = b[sortCol];
+    if (av == null) av = sortDir > 0 ? Infinity : -Infinity;
+    if (bv == null) bv = sortDir > 0 ? Infinity : -Infinity;
+    return (av > bv ? 1 : av < bv ? -1 : 0) * sortDir;
+  }), [rows, sortCol, sortDir]);
+  return { sorted, sortCol, sortDir, onSort };
+}
+
+const cell = { padding: "7px 10px", borderBottom: "0.5px solid #eee", fontSize: 13, whiteSpace: "nowrap" };
+const tblStyle = { width: "100%", borderCollapse: "collapse" };
+const wrapStyle = { overflowX: "auto", borderRadius: 8, border: "1px solid #e8e8e8" };
+
+function PlayersTab() {
+  const [filterRound, setFilterRound] = useState("all");
+  const [filterPos, setFilterPos] = useState("all");
+  const [search, setSearch] = useState("");
+  const allPos = useMemo(() => [...new Set(DATA.map(d => d.pos))].sort(), []);
+
+  const filtered = useMemo(() => {
+    let r = DATA;
+    if (filterRound !== "all") r = r.filter(d => d.round === parseInt(filterRound));
+    if (filterPos !== "all") r = r.filter(d => d.pos === filterPos);
+    if (search) r = r.filter(d => d.player.toLowerCase().includes(search.toLowerCase()) || d.univ.toLowerCase().includes(search.toLowerCase()) || d.team.toLowerCase().includes(search.toLowerCase()));
+    return r;
+  }, [filterRound, filterPos, search]);
+
+  const { sorted, sortCol, sortDir, onSort } = useSortFilter(filtered, "pick", 1);
+
+  const selStyle = { padding: "5px 8px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13, background: "#fff" };
+
+  // R | Pick | Jugador | Pos | Equipo | Universidad | Consenso | Rk Pos | Dev Global | Dev Relat % | Grado
+  const cols = [
+    ["round","R"],["pick","Pick"],["player","Jugador"],["pos","Pos"],["team","Equipo"],
+    ["univ","Universidad"],["rkTot","Consenso"],["rkPos","Rk Pos"],
+    ["dev","Dev Global"],["relDev","Dev Relat %"],["grade","Grado"]
+  ];
+
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <select value={filterRound} onChange={e => setFilterRound(e.target.value)} style={selStyle}>
+          <option value="all">Todas las rondas</option>
+          {[1,2,3,4,5,6,7].map(r => <option key={r} value={r}>Ronda {r}</option>)}
+        </select>
+        <select value={filterPos} onChange={e => setFilterPos(e.target.value)} style={selStyle}>
+          <option value="all">Todas las posiciones</option>
+          {allPos.map(p => <option key={p} value={p}>{p}</option>)}
+        </select>
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar jugador / universidad / equipo..." style={{ ...selStyle, flex: 1, minWidth: 200 }} />
+        <span style={{ fontSize: 12, color: "#888", alignSelf: "center" }}>{sorted.length} jugadores</span>
+      </div>
+      <div style={wrapStyle}>
+        <table style={tblStyle}>
+          <thead>
+            <tr>
+              {cols.map(([c,l]) => <Th key={c} label={l} col={c} sortCol={sortCol} sortDir={sortDir} onSort={onSort} />)}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map(d => {
+              const rowBg = d.label === "steal" ? "#f6fff8" : d.label === "reach" ? "#fff8f8" : "white";
+              return (
+                <tr key={d.pick} style={{ background: rowBg }}>
+                  <td style={{ ...cell, color: "#888", fontWeight: 500 }}>R{d.round}</td>
+                  <td style={{ ...cell, fontWeight: 600 }}>{d.pick}</td>
+                  <td style={cell}>{d.player}</td>
+                  <td style={cell}><Chip pos={d.pos} /></td>
+                  <td style={{ ...cell, fontWeight: 500, color: "#444" }}>{d.team}</td>
+                  <td style={{ ...cell, color: "#777", fontSize: 12 }}>{d.univ}</td>
+                  <td style={cell}>{d.rkTot ?? "—"}</td>
+                  <td style={cell}>{d.rkPos ?? "—"}</td>
+                  <td style={cell}><DevBadge dev={d.dev} relDev={null} label={d.label} /></td>
+                  <td style={cell}>
+                    {d.relDev != null
+                      ? <span style={{ color: d.relDev > 0 ? "#1a5c2e" : d.relDev < 0 ? "#a11" : "#555", fontWeight: 600 }}>
+                          {d.relDev > 0 ? "+" : ""}{d.relDev}%
+                        </span>
+                      : "—"}
+                  </td>
+                  <td style={cell}>{d.grade ?? "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function OverviewTab() {
+  const valid = DATA.filter(d => d.dev != null);
+  const avg = (valid.reduce((s, d) => s + d.dev, 0) / valid.length).toFixed(1);
+  const steals = valid.filter(d => d.label === 'steal').length;
+  const reaches = valid.filter(d => d.label === 'reach').length;
+  const ok = valid.filter(d => d.label !== 'steal' && d.label !== 'reach' && d.label != null).length;
+
+  // Top 10 steals: dev > 10 (excluye caídas pequeñas de R1 que inflan el %)
+  const topSteals = [...valid].filter(d => d.dev > 10).sort((a,b) => b.relDev - a.relDev).slice(0, 10);
+  // Top 10 reaches: dev < -10
+  const topReaches = [...valid].filter(d => d.dev < -10).sort((a,b) => a.relDev - b.relDev).slice(0, 10);
+
+  const posCounts = {};
+  DATA.forEach(d => { posCounts[d.pos] = (posCounts[d.pos] || 0) + 1; });
+  const posArr = Object.entries(posCounts).sort((a,b) => b[1] - a[1]);
+  const maxPos = posArr[0][1];
+
+  const metricCard = (label, val, color) => (
+    <div style={{ background: "#f8f8f8", borderRadius: 10, padding: "14px 18px", flex: 1, minWidth: 120 }}>
+      <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 26, fontWeight: 700, color: color || "#1a1a1a" }}>{val}</div>
+    </div>
+  );
+
+  const thS = { padding: "8px 10px", borderBottom: "1px solid #ddd", background: "#fafafa", fontWeight: 600, fontSize: 12, color: "#555", textAlign: "left", whiteSpace: "nowrap" };
+
+  const miniTable = (rows, isSteal) => (
+    <div style={wrapStyle}>
+      <table style={tblStyle}>
+        <thead>
+          <tr>
+            <th style={thS}>R</th>
+            <th style={thS}>Pick</th>
+            <th style={thS}>Jugador</th>
+            <th style={thS}>Pos</th>
+            <th style={thS}>Equipo</th>
+            <th style={thS}>Consenso</th>
+            <th style={thS}>Dev</th>
+            <th style={thS}>Dev %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(d => (
+            <tr key={d.pick} style={{ background: isSteal ? "#f6fff8" : "#fff8f8" }}>
+              <td style={cell}>R{d.round}</td>
+              <td style={{ ...cell, fontWeight: 600 }}>{d.pick}</td>
+              <td style={{ ...cell, fontWeight: 500 }}>{d.player}</td>
+              <td style={cell}><Chip pos={d.pos} /></td>
+              <td style={cell}>{d.team}</td>
+              <td style={cell}>{d.rkTot}</td>
+              <td style={cell}>
+                <span style={{ background: isSteal ? "#d4edda" : "#fde8e8", color: isSteal ? "#1a5c2e" : "#a11", borderRadius: 4, padding: "1px 7px", fontSize: 11, fontWeight: 700 }}>
+                  {d.dev > 0 ? `+${d.dev}` : d.dev}
+                </span>
+              </td>
+              <td style={cell}>
+                <span style={{ color: isSteal ? "#1a5c2e" : "#a11", fontWeight: 700, fontSize: 12 }}>
+                  {d.relDev > 0 ? `+${d.relDev}%` : `${d.relDev}%`}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {metricCard("Total picks", DATA.length)}
+        {metricCard("Dev media", parseFloat(avg) > 0 ? `+${avg}` : avg, parseFloat(avg) > 0 ? "#1a5c2e" : "#a11")}
+        {metricCard("Steals (≥+20)", steals, "#1a5c2e")}
+        {metricCard("Reaches (≤−20)", reaches, "#a11")}
+        {metricCard("En rango", ok, "#555")}
+      </div>
+
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#1a5c2e", marginBottom: 8 }}>
+          Top 10 steals según el consenso — cayeron más de lo esperado (ordenados por % desviación)
+        </div>
+        {miniTable(topSteals, true)}
+      </div>
+
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#a11", marginBottom: 8 }}>
+          Top 10 reaches según el consenso — cogidos antes de lo esperado (ordenados por % desviación)
+        </div>
+        {miniTable(topReaches, false)}
+      </div>
+
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "#444", marginBottom: 10 }}>Picks por posición</div>
+        {posArr.map(([pos, cnt]) => (
+          <div key={pos} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+            <div style={{ width: 44 }}><Chip pos={pos} /></div>
+            <div style={{ flex: 1, height: 14, background: "#eee", borderRadius: 3, overflow: "hidden" }}>
+              <div style={{ width: `${(cnt / maxPos * 100).toFixed(1)}%`, height: "100%", background: POS_COLOR[pos] || "#aaa", borderRadius: 3 }} />
+            </div>
+            <div style={{ width: 24, fontSize: 12, color: "#666", textAlign: "right" }}>{cnt}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PositionsTab() {
+  const byPos = useMemo(() => {
+    const m = {};
+    DATA.forEach(d => {
+      if (!m[d.pos]) m[d.pos] = { total: 0, rounds: {1:0,2:0,3:0,4:0,5:0,6:0}, devs: [], relDevs: [], steals: 0, reaches: 0, ok: 0 };
+      m[d.pos].total++;
+      m[d.pos].rounds[d.round]++;
+      if (d.dev != null) {
+        m[d.pos].devs.push(d.dev);
+        m[d.pos].relDevs.push(d.relDev);
+        if (d.label === 'steal') m[d.pos].steals++;
+        else if (d.label === 'reach') m[d.pos].reaches++;
+        else m[d.pos].ok++;
+      }
+    });
+    return Object.entries(m).sort((a,b) => b[1].total - a[1].total);
+  }, []);
+
+  const { sorted, sortCol, sortDir, onSort } = useSortFilter(
+    byPos.map(([pos, v]) => {
+      const total = v.total;
+      const pctSteals = total > 0 ? Math.round(v.steals / total * 100) : 0;
+      const pctOk     = total > 0 ? Math.round(v.ok     / total * 100) : 0;
+      const pctReaches= total > 0 ? Math.round(v.reaches/ total * 100) : 0;
+      return {
+        pos, total, r1: v.rounds[1], r2: v.rounds[2], r3: v.rounds[3], r4: v.rounds[4], r5: v.rounds[5], r6: v.rounds[6], r7: v.rounds[7],
+        avgDev: v.devs.length ? parseFloat((v.devs.reduce((s,x)=>s+x,0)/v.devs.length).toFixed(1)) : null,
+        avgRelDev: v.relDevs.length ? Math.round(v.relDevs.reduce((s,x)=>s+x,0)/v.relDevs.length) : null,
+        steals: v.steals, reaches: v.reaches, ok: v.ok,
+        pctSteals, pctOk, pctReaches
+      };
+    }), "total", -1
+  );
+
+  return (
+    <div style={wrapStyle}>
+      <table style={tblStyle}>
+        <thead>
+          <tr>
+            {[["pos","Posición"],["total","Total"],["r1","R1"],["r2","R2"],["r3","R3"],["r4","R4"],["r5","R5"],["r6","R6"],["r7","R7"],["avgDev","Dev media"],["avgRelDev","Dev relat %"],["steals","Steals"],["pctSteals","% Steal"],["ok","En rango"],["pctOk","% Rango"],["reaches","Reaches"],["pctReaches","% Reach"]].map(([c,l]) =>
+              <Th key={c} label={l} col={c} sortCol={sortCol} sortDir={sortDir} onSort={onSort} />
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map(d => (
+            <tr key={d.pos}>
+              <td style={cell}><Chip pos={d.pos} /></td>
+              <td style={{ ...cell, fontWeight: 700 }}>{d.total}</td>
+              {[d.r1,d.r2,d.r3,d.r4,d.r5,d.r6,d.r7].map((v,i) => <td key={i} style={{ ...cell, color: v > 0 ? "#333" : "#bbb" }}>{v || "—"}</td>)}
+              <td style={cell}>
+                {d.avgDev != null ? <span style={{ color: d.avgDev > 0 ? "#1a5c2e" : d.avgDev < 0 ? "#a11" : "#555", fontWeight: 600 }}>{d.avgDev > 0 ? "+" : ""}{d.avgDev}</span> : "—"}
+              </td>
+              <td style={cell}>
+                {d.avgRelDev != null ? <span style={{ color: d.avgRelDev > 0 ? "#1a5c2e" : d.avgRelDev < 0 ? "#a11" : "#555", fontWeight: 600 }}>{d.avgRelDev > 0 ? "+" : ""}{d.avgRelDev}%</span> : "—"}
+              </td>
+              <td style={{ ...cell, color: "#1a5c2e", fontWeight: 600 }}>{d.steals || "—"}</td>
+              <td style={{ ...cell, color: "#1a5c2e" }}>{d.pctSteals > 0 ? `${d.pctSteals}%` : "—"}</td>
+              <td style={{ ...cell, color: "#555" }}>{d.ok || "—"}</td>
+              <td style={{ ...cell, color: "#666" }}>{d.pctOk > 0 ? `${d.pctOk}%` : "—"}</td>
+              <td style={{ ...cell, color: "#a11", fontWeight: 600 }}>{d.reaches || "—"}</td>
+              <td style={{ ...cell, color: "#a11" }}>{d.pctReaches > 0 ? `${d.pctReaches}%` : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function UniversitiesTab() {
+  const [search, setSearch] = useState("");
+  const byUniv = useMemo(() => {
+    const m = {};
+    DATA.forEach(d => {
+      if (!m[d.univ]) m[d.univ] = { total: 0, rounds: {1:0,2:0,3:0,4:0,5:0,6:0,7:0}, positions: {} };
+      m[d.univ].total++;
+      m[d.univ].rounds[d.round]++;
+      m[d.univ].positions[d.pos] = (m[d.univ].positions[d.pos] || 0) + 1;
+    });
+    return Object.entries(m).map(([univ, v]) => ({
+      univ, total: v.total,
+      r1: v.rounds[1], r2: v.rounds[2], r3: v.rounds[3], r4: v.rounds[4], r5: v.rounds[5], r6: v.rounds[6], r7: v.rounds[7],
+      // positions sorted by count desc
+      posList: Object.entries(v.positions).sort((a,b) => b[1]-a[1]).map(([p,c]) => `${p}${c>1?"×"+c:""}`).join(", ")
+    }));
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!search) return byUniv;
+    return byUniv.filter(d => d.univ.toLowerCase().includes(search.toLowerCase()));
+  }, [byUniv, search]);
+
+  const { sorted, sortCol, sortDir, onSort } = useSortFilter(filtered, "total", -1);
+
+  return (
+    <div>
+      <div style={{ marginBottom: 10, display: "flex", gap: 8, alignItems: "center" }}>
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar universidad..." style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13, minWidth: 220 }} />
+        <span style={{ fontSize: 12, color: "#888" }}>{sorted.length} universidades</span>
+      </div>
+      <div style={wrapStyle}>
+        <table style={tblStyle}>
+          <thead>
+            <tr>
+              {[["univ","Universidad"],["total","Total"],["r1","R1"],["r2","R2"],["r3","R3"],["r4","R4"],["r5","R5"],["r6","R6"],["r7","R7"],["posList","Posiciones (mayor a menor)"]].map(([c,l]) =>
+                <Th key={c} label={l} col={c} sortCol={sortCol} sortDir={sortDir} onSort={onSort} />
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map(d => (
+              <tr key={d.univ}>
+                <td style={{ ...cell, fontWeight: 600 }}>{d.univ}</td>
+                <td style={{ ...cell, fontWeight: 700, color: "#1a1a1a" }}>{d.total}</td>
+                {[d.r1,d.r2,d.r3,d.r4,d.r5,d.r6,d.r7].map((v,i) => <td key={i} style={{ ...cell, color: v > 0 ? "#333" : "#ccc" }}>{v || "—"}</td>)}
+                <td style={{ ...cell, color: "#666", fontSize: 12 }}>{d.posList}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function TeamsTab() {
+  const [sortCol, setSortCol] = useState("avgDev");
+  const [sortDir, setSortDir] = useState(-1); // desc = más steals primero
+  const [expandedTeam, setExpandedTeam] = useState(null);
+
+  const byTeam = useMemo(() => {
+    const m = {};
+    DATA.forEach(d => {
+      if (!m[d.team]) m[d.team] = { picks: [], devs: [], relDevs: [], steals: 0, reaches: 0, ok: 0 };
+      m[d.team].picks.push(d);
+      if (d.dev != null) {
+        m[d.team].devs.push(d.dev);
+        m[d.team].relDevs.push(d.relDev);
+        if (d.label === 'steal') m[d.team].steals++;
+        else if (d.label === 'reach') m[d.team].reaches++;
+        else m[d.team].ok++;
+      }
+    });
+    return Object.entries(m).map(([team, v]) => {
+      const avgDev = v.devs.length ? parseFloat((v.devs.reduce((s,x)=>s+x,0)/v.devs.length).toFixed(1)) : null;
+      const avgRel = v.relDevs.length ? Math.round(v.relDevs.reduce((s,x)=>s+x,0)/v.relDevs.length) : null;
+      const posByField = {};
+      v.picks.forEach(p => { posByField[p.pos] = (posByField[p.pos]||0)+1; });
+      const posList = Object.entries(posByField).sort((a,b)=>b[1]-a[1]).map(([p,c])=>`${p}${c>1?"×"+c:""}`).join(", ");
+      return { team, name: TEAM_NAMES[team]||team, n: v.picks.length, avgDev, avgRel, steals: v.steals, reaches: v.reaches, ok: v.ok, picks: v.picks, posList };
+    });
+  }, []);
+
+  const onSort = (col) => { if (sortCol===col) setSortDir(d=>-d); else { setSortCol(col); setSortDir(-1); } };
+
+  const sorted = useMemo(() => [...byTeam].sort((a,b) => {
+    let av = a[sortCol], bv = b[sortCol];
+    if (av == null) av = sortDir > 0 ? Infinity : -Infinity;
+    if (bv == null) bv = sortDir > 0 ? Infinity : -Infinity;
+    if (typeof av === "string") return av.localeCompare(bv) * sortDir;
+    return (av > bv ? 1 : av < bv ? -1 : 0) * sortDir;
+  }), [byTeam, sortCol, sortDir]);
+
+  const pickColor = (label) => {
+    if (label === "steal") return { bg: "#d4edda", color: "#1a5c2e" };
+    if (label === "reach") return { bg: "#fde8e8", color: "#a11" };
+    if (label === "ligero steal") return { bg: "#e8f5e9", color: "#2e7d32" };
+    if (label === "ligero reach") return { bg: "#fff3e0", color: "#c56000" };
+    return { bg: "#eef0f8", color: "#445" };
+  };
+
+  const thT = { padding: "8px 10px", borderBottom: "1px solid #ddd", background: "#fafafa", fontWeight: 600, fontSize: 12, color: "#555", textAlign: "left", whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" };
+  const arrow = (col) => sortCol === col ? (sortDir > 0 ? " ↑" : " ↓") : "";
+
+  return (
+    <div>
+      <div style={{ fontSize: 12, color: "#888", marginBottom: 10 }}>
+        Haz clic en una fila para ver los picks individuales del equipo. Dev: positivo (verde) = steal, negativo (rojo) = reach.
+      </div>
+      <div style={wrapStyle}>
+        <table style={tblStyle}>
+          <thead>
+            <tr>
+              <th onClick={()=>onSort("name")} style={thT}>Equipo{arrow("name")}</th>
+              <th onClick={()=>onSort("n")} style={thT}>Picks{arrow("n")}</th>
+              <th onClick={()=>onSort("avgDev")} style={thT}>Dev media{arrow("avgDev")}</th>
+              <th onClick={()=>onSort("avgRel")} style={thT}>Dev relat %{arrow("avgRel")}</th>
+              <th onClick={()=>onSort("steals")} style={thT}>Steals{arrow("steals")}</th>
+              <th onClick={()=>onSort("ok")} style={thT}>En rango{arrow("ok")}</th>
+              <th onClick={()=>onSort("reaches")} style={thT}>Reaches{arrow("reaches")}</th>
+              <th style={thT}>Posiciones de campo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map(row => {
+              const isOpen = expandedTeam === row.team;
+              const devColor = row.avgDev > 0 ? "#1a5c2e" : row.avgDev < 0 ? "#a11" : "#555";
+              return (
+                <>
+                  <tr key={row.team} onClick={() => setExpandedTeam(isOpen ? null : row.team)}
+                    style={{ cursor: "pointer", background: isOpen ? "#f8f9ff" : "white" }}>
+                    <td style={{ ...cell, fontWeight: 700 }}>{row.name}</td>
+                    <td style={cell}>{row.n}</td>
+                    <td style={cell}>
+                      <span style={{ color: devColor, fontWeight: 600 }}>
+                        {row.avgDev != null ? (row.avgDev > 0 ? `+${row.avgDev}` : `${row.avgDev}`) : "—"}
+                      </span>
+                    </td>
+                    <td style={cell}>
+                      <span style={{ color: row.avgRel > 0 ? "#1a5c2e" : row.avgRel < 0 ? "#a11" : "#555", fontWeight: 600 }}>
+                        {row.avgRel != null ? (row.avgRel > 0 ? `+${row.avgRel}%` : `${row.avgRel}%`) : "—"}
+                      </span>
+                    </td>
+                    <td style={{ ...cell, fontWeight: 700, color: row.steals > 0 ? "#1a5c2e" : "#bbb" }}>{row.steals || "—"}</td>
+                    <td style={{ ...cell, color: row.ok > 0 ? "#555" : "#bbb" }}>{row.ok || "—"}</td>
+                    <td style={{ ...cell, fontWeight: 700, color: row.reaches > 0 ? "#a11" : "#bbb" }}>{row.reaches || "—"}</td>
+                    <td style={{ ...cell, fontSize: 12, color: "#666" }}>{row.posList}</td>
+                  </tr>
+                  {isOpen && (
+                    <tr key={`${row.team}-exp`}>
+                      <td colSpan={8} style={{ padding: "10px 16px", background: "#f8f9ff", borderBottom: "1px solid #e8e8e8" }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: "#444", marginBottom: 8 }}>Picks de {row.name}</div>
+                        <div style={{ overflowX: "auto" }}>
+                          <table style={{ ...tblStyle, fontSize: 12 }}>
+                            <thead><tr>
+                              {["R","Pick","Jugador","Pos","Consenso","Dev","Dev %","Categoría"].map(h =>
+                                <th key={h} style={{ padding: "5px 8px", borderBottom: "1px solid #ddd", background: "#f0f0f0", fontWeight: 600, color: "#555", whiteSpace: "nowrap" }}>{h}</th>
+                              )}
+                            </tr></thead>
+                            <tbody>
+                              {row.picks.map(p => {
+                                const pc = pickColor(p.label);
+                                return (
+                                  <tr key={p.pick} style={{ background: p.label==="steal"?"#f6fff8":p.label==="reach"?"#fff8f8":"white" }}>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee", color: "#888" }}>R{p.round}</td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee", fontWeight: 700 }}>{p.pick}</td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee", fontWeight: 500 }}>{p.player}</td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee" }}><Chip pos={p.pos} /></td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee" }}>{p.rkTot ?? "—"}</td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee" }}>
+                                      {p.dev != null ? <span style={{ color: p.dev > 0 ? "#1a5c2e" : "#a11", fontWeight: 700 }}>{p.dev > 0 ? `+${p.dev}` : p.dev}</span> : "—"}
+                                    </td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee" }}>
+                                      {p.relDev != null ? <span style={{ color: p.relDev > 0 ? "#1a5c2e" : "#a11", fontWeight: 600 }}>{p.relDev > 0 ? `+${p.relDev}%` : `${p.relDev}%`}</span> : "—"}
+                                    </td>
+                                    <td style={{ padding: "5px 8px", borderBottom: "0.5px solid #eee" }}>
+                                      {p.label ? <span style={{ background: pc.bg, color: pc.color, borderRadius: 4, padding: "1px 7px", fontSize: 11, fontWeight: 600 }}>{p.label}</span> : "—"}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ValueTab() {
+  const valid = DATA.filter(d => d.dev != null);
+  const byRound = [1,2,3,4,5,6,7].map(r => {
+    const rd = valid.filter(d => d.round === r);
+    return {
+      r, n: rd.length,
+      avg: rd.length ? parseFloat((rd.reduce((s,d)=>s+d.dev,0)/rd.length).toFixed(1)) : 0,
+      avgRel: rd.length ? Math.round(rd.reduce((s,d)=>s+(d.relDev||0),0)/rd.length) : 0,
+      steals: rd.filter(d=>d.label==='steal').length,
+      reaches: rd.filter(d=>d.label==='reach').length,
+    };
+  });
+  const maxAbs = Math.max(...byRound.map(r => Math.abs(r.avg)), 1);
+
+  const topSteals = [...valid].filter(d=>d.dev>10).sort((a,b) => b.relDev - a.relDev).slice(0, 12);
+  const topReaches = [...valid].filter(d=>d.dev<-10).sort((a,b) => a.relDev - b.relDev).slice(0, 12);
+
+  const miniCols = [["pick","Pick"],["player","Jugador"],["pos","Pos"],["team","Eq"],["round","R"],["rkTot","Rk"],["dev","Dev"],["relDev","Rel%"]];
+
+  const miniTable = (rows) => (
+    <div style={wrapStyle}>
+      <table style={tblStyle}>
+        <thead><tr>{miniCols.map(([c,l]) => <th key={c} style={{ ...cell, background: "#fafafa", fontWeight: 600, fontSize: 12, color: "#666" }}>{l}</th>)}</tr></thead>
+        <tbody>
+          {rows.map(d => (
+            <tr key={d.pick} style={{ background: d.dev > 0 ? "#f6fff8" : "#fff8f8" }}>
+              <td style={cell}>{d.pick}</td>
+              <td style={{ ...cell, fontWeight: 600, maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis" }}>{d.player}</td>
+              <td style={cell}><Chip pos={d.pos} /></td>
+              <td style={cell}>{d.team}</td>
+              <td style={cell}>{d.round}</td>
+              <td style={cell}>{d.rkTot}</td>
+              <td style={cell}><DevBadge dev={d.dev} relDev={null} label={d.label} /></td>
+              <td style={cell}>{d.relDev != null ? <span style={{ fontSize: 11, color: d.relDev > 0 ? "#1a5c2e" : "#a11", fontWeight: 600 }}>{d.relDev > 0 ? `+${d.relDev}%` : `${d.relDev}%`}</span> : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "#444", marginBottom: 12 }}>Desviación media por ronda</div>
+        {byRound.map(r => (
+          <div key={r.r} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+            <div style={{ width: 90, fontSize: 12, color: "#666" }}>Ronda {r.r} <span style={{ color: "#bbb" }}>({r.n})</span></div>
+            <div style={{ flex: 1, height: 18, background: "#eee", borderRadius: 4, overflow: "hidden" }}>
+              <div style={{ width: `${Math.min(100, Math.abs(r.avg) / maxAbs * 100).toFixed(1)}%`, height: "100%", background: r.avg > 0 ? "#a8d8b9" : "#f5a8a8", borderRadius: 4 }} />
+            </div>
+            <div style={{ width: 50, fontSize: 12, fontWeight: 700, color: r.avg > 0 ? "#1a5c2e" : "#a11", textAlign: "right" }}>{r.avg > 0 ? "+" : ""}{r.avg}</div>
+            <div style={{ width: 60, fontSize: 11, color: "#888", textAlign: "right" }}>{r.avgRel > 0 ? "+" : ""}{r.avgRel}% rel.</div>
+            <div style={{ width: 80, fontSize: 11, color: "#555" }}>{r.steals}st / {r.reaches}re</div>
+          </div>
+        ))}
+        <div style={{ fontSize: 11, color: "#aaa", marginTop: 4 }}>
+          Dev relativa = (pick - rkTot) / rkTot × 100. Indica si la desviación es grande en relación a cuándo se esperaba al jugador.
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "#1a5c2e", marginBottom: 8 }}>Top 12 steals — jugadores que cayeron al cogerse</div>
+          {miniTable(topSteals)}
+        </div>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "#a11", marginBottom: 8 }}>Top 12 reaches — cogidos antes de lo esperado</div>
+          {miniTable(topReaches)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const TABS = [
+  { id: "overview", label: "Resumen" },
+  { id: "players", label: "Jugadores" },
+  { id: "positions", label: "Posiciones" },
+  { id: "universities", label: "Universidades" },
+  { id: "teams", label: "Equipos" },
+  { id: "value", label: "Valor" },
+];
+
+function App() {
+  const [tab, setTab] = useState("overview");
+
+  return (
+    <div style={{ fontFamily: "'Georgia', serif", maxWidth: 1100, margin: "0 auto", padding: "16px 20px" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1a1a1a", margin: 0 }}>NFL Draft 2026</h1>
+        <p style={{ fontSize: 13, color: "#888", margin: "4px 0 0" }}>
+          {DATA.length} picks · R1–R7 · Desviación: pick − consenso (positivo verde = steal, el jugador cayó al cogerse; negativo rojo = reach, cogido antes de lo esperado)
+        </p>
+      </div>
+
+      <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "2px solid #eee", paddingBottom: 0 }}>
+        {TABS.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{
+            padding: "8px 16px", fontSize: 13, fontWeight: tab === t.id ? 700 : 400,
+            background: "none", border: "none", borderBottom: tab === t.id ? "2px solid #1a1a1a" : "2px solid transparent",
+            marginBottom: -2, cursor: "pointer", color: tab === t.id ? "#1a1a1a" : "#888",
+            transition: "all 0.12s"
+          }}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === "overview" && <OverviewTab />}
+      {tab === "players" && <PlayersTab />}
+      {tab === "positions" && <PositionsTab />}
+      {tab === "universities" && <UniversitiesTab />}
+      {tab === "teams" && <TeamsTab />}
+      {tab === "value" && <ValueTab />}
+    </div>
+  );
+}
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
